@@ -1,0 +1,23 @@
+# 사내 서버(10.0.9.243 david-app) 용 — /etc/systemd/system/pmp-prep.service
+#
+# 바깥은 앞단 nginx(10.0.25.200 — bplab.etaas.co.kr)가 /pmp/ 로 받아 접두어를 떼고 넘긴다.
+# 243 방화벽은 8530 을 10.0.25.200 에만 연다.
+[Unit]
+Description=PMP Prep API (로그인·비공개 문항·학습 기록)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pmpprep
+Group=pmpprep
+WorkingDirectory=/opt/pmp-prep/app
+# 비밀값(DATABASE_URL · APP_PASSWORD · SESSION_SECRET)은 저장소 밖
+EnvironmentFile=/etc/pmp-prep/env
+Environment=PORT=8530
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node server/index.mjs
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
