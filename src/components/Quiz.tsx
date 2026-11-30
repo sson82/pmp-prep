@@ -216,7 +216,8 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
           {order.map((oi, pos) => {
             const picked = selected.includes(oi)
             const isAns = q.answer.includes(oi)
-            const cls = ['opt', picked && 'picked', submitted && isAns && 'right', submitted && picked && !isAns && 'wrong']
+            const missed = submitted && isAns && !picked
+            const cls = ['opt', picked && 'picked', submitted && isAns && 'right', submitted && picked && !isAns && 'wrong', missed && 'missed']
               .filter(Boolean)
               .join(' ')
             return (
@@ -233,6 +234,9 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
                       <span>{highlight(q.options[oi], marksOn ? q.keyPhrases : undefined)}</span>
                     )}
                   </span>
+                  {submitted && (picked || isAns) && (
+                    <span className={`opt-tag ${picked ? (isAns ? 'ok' : 'ng') : 'miss'}`}>{picked ? (isAns ? '내 선택 ✓' : '내 선택 ✕') : '놓친 정답'}</span>
+                  )}
                 </button>
               </li>
             )

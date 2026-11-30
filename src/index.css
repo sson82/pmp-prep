@@ -1319,3 +1319,36 @@ mark {
 .chip.ap-predictive { background: color-mix(in srgb, var(--muted) 20%, transparent); color: var(--text); }
 .chip.ap-agile { background: color-mix(in srgb, var(--ed8) 20%, transparent); color: var(--ed8); }
 .chip.ap-hybrid { background: color-mix(in srgb, var(--ed7) 20%, transparent); color: var(--ed7); }
+
+/* 제출 후 보기 표시: 내가 고른 보기와 놓친 정답을 구분 (복수정답에서 특히 필요) */
+.opt.missed {
+  border-style: dashed;
+  background: transparent;
+}
+.opt.missed .key {
+  background: transparent;
+  color: var(--ok);
+  border: 1.5px solid var(--ok);
+}
+.opt-tag {
+  margin-left: auto;
+  flex: none;
+  align-self: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.opt-tag.ok {
+  background: var(--ok);
+  color: var(--surface);
+}
+.opt-tag.ng {
+  background: var(--ng);
+  color: var(--surface);
+}
+.opt-tag.miss {
+  border: 1.5px dashed var(--ok);
+  color: var(--ok);
+}
