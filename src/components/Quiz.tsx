@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FreqLevel } from '../lib/frequency'
 import { isProlab, SourceBadges } from '../lib/origin'
-import { Stem } from './Stem'
+import { highlight, Stem } from './Stem'
 import { shuffle } from '../lib/session'
 import { Insight } from './Insight'
 import type { Attempt, Confidence, Question, SessionMode } from '../types'
@@ -48,6 +48,8 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
   const [selected, setSelected] = useState<number[]>([])
   const [confidence, setConfidence] = useState<Confidence>('mid')
   const [submitted, setSubmitted] = useState(false)
+  // 핵심 문구 강조: 기본은 끔. 켜면 세션이 끝날 때까지 유지
+  const [marksOn, setMarksOn] = useState(false)
   const [lang, setLangState] = useState<Lang>(loadLang)
   const setLang = (l: Lang) => {
     setLangState(l)
@@ -166,6 +168,7 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
           {submitted && q.answerBasis === 'review' && <span className="chip warn">정답 검토 필요</span>}
           {multi && <span className="chip warn">복수 선택 ({q.answer.length}개)</span>}
         </div>
+        <div className="row wrap">
         {q.stemEn && (
           <div className="seg lang" role="radiogroup" aria-label="문제 언어">
             {(
@@ -181,8 +184,14 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
             ))}
           </div>
         )}
-        {q.stemEn && lang !== 'ko' && <Stem text={q.stemEn} />}
-        {(!q.stemEn || lang !== 'en') && <Stem text={q.stem} sub={!!q.stemEn && lang === 'both'} />}
+        {(q.keyPhrases?.length || q.keyPhrasesEn?.length) ? (
+          <button className={`mark-toggle${marksOn ? ' on' : ''}`} aria-pressed={marksOn} onClick={() => setMarksOn(!marksOn)}>
+            핵심 표시 {marksOn ? '켬' : '끔'}
+          </button>
+        ) : null}
+        </div>
+        {q.stemEn && lang !== 'ko' && <Stem text={q.stemEn} marks={marksOn ? q.keyPhrasesEn : undefined} />}
+        {(!q.stemEn || lang !== 'en') && <Stem text={q.stem} sub={!!q.stemEn && lang === 'both'} marks={marksOn ? q.keyPhrases : undefined} />}
 
         <ol className="options">
           {order.map((oi, pos) => {
@@ -198,11 +207,11 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
                   <span className="opt-text">
                     {q.optionsEn?.[oi] && lang !== 'ko' ? (
                       <>
-                        {q.optionsEn[oi]}
-                        {lang === 'both' && <span className="opt-ko">{q.options[oi]}</span>}
+                        {highlight(q.optionsEn[oi], marksOn && submitted ? q.keyPhrasesEn : undefined)}
+                        {lang === 'both' && <span className="opt-ko">{highlight(q.options[oi], marksOn && submitted ? q.keyPhrases : undefined)}</span>}
                       </>
                     ) : (
-                      q.options[oi]
+                      highlight(q.options[oi], marksOn && submitted ? q.keyPhrases : undefined)
                     )}
                     {submitted && q.optionNotes?.[oi] && <span className="note">{q.optionNotes[oi]}</span>}
                   </span>

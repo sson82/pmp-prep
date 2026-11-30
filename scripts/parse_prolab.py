@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ProLab PMP Exam(v26.10 등) 추출 텍스트 → 문항 JSON(분류 전).
 
-사용: python3 scripts/parse_prolab.py <KR.txt> <ENKR.txt> <out.json> [--batch 2610]
+사용: python3 scripts/parse_prolab.py <KR.txt> <ENKR.txt> <out.json> [--batch 2610] [--en <EN.txt>]
 
 - KR(한글판)을 기준으로 문항·보기·정답·해설을 파싱한다.
 - PDF 줄바꿈 자리에서 띄어쓰기가 사라지므로, 줄 폭이 다른 ENKR(한영판)의 같은 한글 문장과
@@ -16,7 +16,7 @@ HANGUL = re.compile(r'[가-힣]')
 OPT = re.compile(r'^\s?([A-F])\.$')
 QHEAD = re.compile(r'^Q(\d+)$')
 ANS_KR = re.compile(r'^Q(\d+) 정답:\s*([A-F](?:\s*,\s*[A-F])*)\s*$')
-ANS_EN = re.compile(r'^Q(\d+) Ans:')
+ANS_EN = re.compile(r'^Q(\d+) (Ans|Answer):')
 BRK = '\x00'
 
 
@@ -129,11 +129,22 @@ def format_table(t):
     return head + '\n\n' + tbl
 
 
+def english(en_path):
+    """영문판에서 {번호: (stemEn, optionsEn)} 을 뽑는다. 영문 표는 ■ 로 줄이 나뉘어 있다."""
+    def en(t):
+        t = resolve(t, None)
+        if '■' in t:
+            return re.sub(r'[ \t]*\n[ \t]*', '\n', t.replace('■', '\n')).strip()
+        return format_table(t)
+    return {n: (en(e['stem']), [en(o) for o in e['options']]) for n, e in parse(en_path, want_hangul_stem=False).items()}
+
+
 def main():
     kr, enkr, outp = sys.argv[1:4]
     batch = sys.argv[sys.argv.index('--batch') + 1] if '--batch' in sys.argv else '2610'
     A = parse(kr, want_hangul_stem=False)
     B = parse(enkr, want_hangul_stem=True)
+    EN = english(sys.argv[sys.argv.index('--en') + 1]) if '--en' in sys.argv else {}
     out, skipped, stats = [], [], {'aligned': 0, 'fallback': 0}
     for n in sorted(A):
         q, r = A[n], B.get(n, {})
@@ -153,6 +164,7 @@ def main():
             skipped.append((n, 'answer-range')); continue
         out.append({
             'id': f'pl-{batch}-{n:04d}',
+            **({'stemEn': EN[n][0], 'optionsEn': EN[n][1]} if n in EN and len(EN[n][1]) == len(options) else {}),
             'stem': stem, 'options': options, 'answer': ans, 'explanation': expl,
             'source': f'ProLab PMP Exam v{batch[:2]}.{batch[2:]} #{n}',
             'answerBasis': 'official',

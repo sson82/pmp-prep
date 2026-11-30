@@ -37,6 +37,9 @@ export interface Question {
   /** 영문 원문 지문·보기 (구매 문제집). 있으면 풀이 화면에서 영문/한글/둘 다 전환 */
   stemEn?: string
   optionsEn?: string[]
+  /** 핵심 문구: 지문·보기 안에 그대로 있는 구절. 풀이 화면의 '핵심 표시'를 켜면 강조한다 */
+  keyPhrases?: string[]
+  keyPhrasesEn?: string[]
   /** 정답 검증 메모: 독립 재풀이와 원본 정답이 갈린 문항의 판정 근거 */
   reviewNote?: string
 }

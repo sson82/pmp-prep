@@ -14,6 +14,10 @@
   풀이 화면 언어 태그 English(기본·파랑) → 한글(초록) → 영문+한글(보라), 문항마다 전환·기기에 기억(`pmp-prep:lang`). 해설은 한국어만.
   - /api/questions 응답이 4.7M자(gzip 1.8MB)로 커져 localStorage 캐시(`Q_CACHE`)는 용량 초과로 저장되지 않을 수 있음 → 오프라인 캐시가 필요하면 IndexedDB로 옮길 것.
 
+- 핵심 표시(11-30): 문항 필드 `keyPhrases`·`keyPhrasesEn`(지문·보기 안의 구절 그대로). 풀이 화면 `핵심 표시` 버튼(기본 끔, 세션 동안 유지), 지문은 바로·보기는 제출 후에만 형광펜.
+  추출 명세 `docs/pipeline/keyphrase-spec.md`, 입출력 `private/prolab/keys/`. 현재 #1~50만 완료 — 나머지는 저녁 보강 때 같이.
+- 수정(11-30): 영문판 정답 줄이 'Q1 Answer:' 인데 'Ans:'만 인식해 727문항의 마지막 영문 보기에 영문 해설이 붙어 있었음 → 파서 수정(`ANS_EN`), 재적재. 파서에 `--en` 옵션 추가.
+
 ## 진행 중 / 다음
 - [완료 11-30] 정답 검증: 블라인드 재풀이(`private/prolab/verify/solved-*.json`) 2008 일치 / 242 불일치 → 판정(`judge-out-*.json`): 문제집 맞음 116 · 갈릴 수 있음 112 · 문제집 오류 가능 14.
   - 정답은 바꾸지 않음(채점은 문제집 정답). 242문항에 `reviewNote`, 오류 가능 14문항만 answerBasis 'review'. 화면은 제출 후에만 표시(`ReviewNote`).

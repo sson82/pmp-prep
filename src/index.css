@@ -1095,3 +1095,33 @@ hr {
   background: var(--ed7);
   color: var(--accent-text);
 }
+
+/* 핵심 문구 강조 (기본 끔) */
+.row.wrap {
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 4px 0 10px;
+}
+.row.wrap .seg.lang {
+  margin: 0;
+}
+.mark-toggle {
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--muted);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+.mark-toggle.on {
+  border-color: #c9a100;
+  color: var(--text);
+  background: rgb(255 214 10 / 22%);
+}
+mark {
+  background: rgb(255 214 10 / 38%);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+}
