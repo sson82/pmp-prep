@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FreqLevel } from '../lib/frequency'
+import type { Term } from '../data/glossary'
+import { termsIn } from '../lib/glossary'
 import { isProlab, SourceBadges } from '../lib/origin'
 import { highlight, Stem } from './Stem'
 import { ThemeToggle } from './ThemeToggle'
@@ -53,6 +55,8 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
   const [submitted, setSubmitted] = useState(false)
   // 핵심 문구 강조: 기본은 끔. 켜면 세션이 끝날 때까지 유지
   const [marksOn, setMarksOn] = useState(false)
+  // 힌트(용어 뜻·계산식): 문항마다 직접 눌러야 열린다
+  const [hintOn, setHintOn] = useState(false)
   const [lang, setLangState] = useState<Lang>(loadLang)
   const setLang = (l: Lang) => {
     setLangState(l)
@@ -74,6 +78,7 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
   const fixedOrder = q ? isProlab(q) : false
   const order = useMemo(() => (q ? (isProlab(q) ? q.options.map((_, i) => i) : shuffle(q.options.map((_, i) => i))) : []), [q])
   const multi = q ? q.answer.length > 1 : false
+  const terms = useMemo(() => (q ? termsIn(q) : []), [q])
   const remaining = timeLimitSec ? timeLimitSec - (now - startedAt) / 1000 : undefined
   const done = ended || (remaining !== undefined && remaining <= 0)
 
@@ -112,6 +117,7 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
     setSelected([])
     setConfidence('mid')
     setSubmitted(false)
+    setHintOn(false)
     shownAt.current = Date.now()
   }
 
@@ -195,9 +201,16 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
             핵심
           </button>
         ) : null}
+        {terms.length > 0 && !submitted && (
+          <button className={`mark-toggle hint${hintOn ? ' on' : ''}`} aria-pressed={hintOn} onClick={() => setHintOn(!hintOn)}>
+            힌트 {terms.length}
+          </button>
+        )}
         </div>
         {q.stemEn && lang !== 'ko' && <Stem text={q.stemEn} marks={marksOn ? q.keyPhrasesEn : undefined} />}
         {(!q.stemEn || lang !== 'en') && <Stem text={q.stem} sub={!!q.stemEn && lang === 'both'} marks={marksOn ? q.keyPhrases : undefined} />}
+
+        {hintOn && !submitted && <Terms terms={terms} title="힌트 · 이 문제에 나온 용어" />}
 
         <ol className={submitted ? 'options done' : 'options'}>
           {order.map((oi, pos) => {
@@ -249,9 +262,12 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
           <div className={`feedback ${correctNow ? 'ok' : 'ng'}`}>
             <strong>{correctNow ? '정답입니다' : '오답입니다'}</strong>
             {!correctNow && <span className="muted"> · 오답노트에 추가했고, 이 세션 끝에 한 번 더 나옵니다</span>}
+            {fixedOrder && <span className="src-cap">문제집 해설</span>}
             <p>{highlight(q.explanation, marksOn ? q.keyPhrases : undefined)}</p>
+            {fixedOrder && q.optionNotes && <span className="src-cap">오답 보기별 이유 · Claude 보강</span>}
             <WhyWrong q={q} order={order} letters={fixedOrder} marks={marksOn ? q.keyPhrases : undefined} />
             <ReviewNote q={q} />
+            <Terms terms={terms} title="용어 해설" />
             <Insight q={q} freq={q.topic ? freq.get(q.topic) : undefined} />
             <History q={q} attempts={attempts} sid={sid} letters={fixedOrder} />
             <button className="btn primary" onClick={next}>
@@ -260,6 +276,28 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
           </div>
         )}
       </article>
+    </div>
+  )
+}
+
+/** 문제에 나온 전문 용어의 뜻·계산식·읽는 법 (풀기 전 힌트, 제출 후 용어 해설) */
+function Terms({ terms, title }: { terms: Term[]; title: string }) {
+  if (!terms.length) return null
+  return (
+    <div className="terms">
+      <b className="terms-title">{title}</b>
+      <dl>
+        {terms.map((t) => (
+          <div key={t.name}>
+            <dt>{t.name}</dt>
+            <dd>
+              {t.def}
+              {t.formula && <code>{t.formula}</code>}
+              {t.read && <span className="terms-read">읽는 법: {t.read}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   )
 }

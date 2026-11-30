@@ -1253,3 +1253,61 @@ mark {
   color: var(--text);
   border-color: var(--accent);
 }
+
+/* 힌트 · 용어 해설 */
+.mark-toggle.hint.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.terms {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 8px 0 12px;
+  background: var(--surface);
+  font-size: 0.92rem;
+}
+.terms-title {
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+.terms dl {
+  margin: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.terms dt {
+  font-weight: 600;
+}
+.terms dd {
+  margin: 2px 0 0;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.terms code {
+  align-self: flex-start;
+  background: var(--surface-2);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+.terms-read {
+  color: var(--muted);
+}
+
+/* 해설 출처 표시: 문제집 원문과 Claude 보강을 구분 */
+.src-cap {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.src-cap + p {
+  margin-top: 2px;
+}
