@@ -143,6 +143,7 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
           <SourceBadges q={q} />
           <span className={`chip ed-${q.edition}`}>{EDITION_LABEL[q.edition]}</span>
           <span className="chip">{APPROACH_LABEL[q.approach]}</span>
+          {submitted && q.answerBasis === 'review' && <span className="chip warn">정답 검토 필요</span>}
           {multi && <span className="chip warn">복수 선택 ({q.answer.length}개)</span>}
         </div>
         <Stem text={q.stem} />
@@ -192,6 +193,7 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
             <strong>{correctNow ? '정답입니다' : '오답입니다'}</strong>
             {!correctNow && <span className="muted"> · 오답노트에 추가했고, 이 세션 끝에 한 번 더 나옵니다</span>}
             <p>{q.explanation}</p>
+            <ReviewNote q={q} />
             <Insight q={q} freq={q.topic ? freq.get(q.topic) : undefined} />
             <button className="btn primary" onClick={next}>
               다음 →
@@ -200,6 +202,16 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
         )}
       </article>
     </div>
+  )
+}
+
+/** 정답 검증에서 갈린 문항의 판정 메모. 'review'는 정답 자체가 갈릴 수 있는 문항 */
+function ReviewNote({ q }: { q: Question }) {
+  if (!q.reviewNote) return null
+  return (
+    <p className={`review-note${q.answerBasis === 'review' ? ' warn-box' : ''}`}>
+      <b>{q.answerBasis === 'review' ? '정답 검토 필요' : '검증 메모'}</b> {q.reviewNote}
+    </p>
   )
 }
 
@@ -275,6 +287,7 @@ function Summary({
                       정답: <span className="ok-text">{r.q.answer.map((i) => r.q.options[i]).join(', ')}</span>
                     </p>
                     <p>{r.q.explanation}</p>
+                    <ReviewNote q={r.q} />
                     <Insight q={r.q} freq={r.q.topic ? freq.get(r.q.topic) : undefined} />
                   </div>
                 )}

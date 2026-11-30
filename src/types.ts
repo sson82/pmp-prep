@@ -34,6 +34,8 @@ export interface Question {
   source?: string
   /** 정답 근거: 'official' 원본 정답 / 'ai' AI 풀이(두 번 독립 풀이 일치) / 'review' 풀이 불일치로 검토 필요 */
   answerBasis?: 'official' | 'ai' | 'review'
+  /** 정답 검증 메모: 독립 재풀이와 원본 정답이 갈린 문항의 판정 근거 */
+  reviewNote?: string
 }
 
 export interface Attempt {

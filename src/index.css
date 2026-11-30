@@ -1029,3 +1029,17 @@ hr {
   gap: 8px;
   margin-top: 12px;
 }
+
+/* 정답 검증 메모 */
+.review-note {
+  border-left: 3px solid var(--border);
+  padding: 6px 10px;
+  margin: 8px 0;
+  font-size: 0.92rem;
+}
+.review-note.warn-box {
+  border-left-color: var(--warn);
+}
+.review-note b {
+  margin-right: 6px;
+}
