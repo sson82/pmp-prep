@@ -166,7 +166,6 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
       </div>
 
       <article className="card">
-        {!isMock && <History q={q} attempts={attempts} sid={sid} reveal={submitted} letters={fixedOrder} />}
         <div className="chips">
           <span className="chip">{DOMAIN_LABEL[q.domain].split(' ')[0]}</span>
           <SourceBadges q={q} />
@@ -253,6 +252,7 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
             <p>{highlight(q.explanation, marksOn ? q.keyPhrases : undefined)}</p>
             <WhyWrong q={q} order={order} letters={fixedOrder} marks={marksOn ? q.keyPhrases : undefined} />
             <ReviewNote q={q} />
+            <History q={q} attempts={attempts} sid={sid} letters={fixedOrder} />
             <Insight q={q} freq={q.topic ? freq.get(q.topic) : undefined} />
             <button className="btn primary" onClick={next}>
               다음 →
@@ -270,23 +270,43 @@ const dayFmt = (t: number) => {
 }
 
 /**
- * 이 문항을 전에 풀었던 기록. 풀기 전에는 지난 세션의 맞음/틀림만, 제출 후에는 이번 풀이와 고른 보기까지 보여 준다.
+ * 이 문항의 내 풀이 기록 (제출 후에만 표시). 회차마다 결과 점·고른 보기·걸린 시간 막대·날짜를 나란히 그린다.
  * 같은 세션의 재출제는 한 번으로 친다(첫 시도 기준).
  */
-function History({ q, attempts, sid, reveal, letters }: { q: Question; attempts?: Attempt[]; sid: number; reveal: boolean; letters: boolean }) {
-  const mine = (attempts ?? []).filter((a) => a.qid === q.id && (reveal || a.sid !== sid))
+function History({ q, attempts, sid, letters }: { q: Question; attempts?: Attempt[]; sid: number; letters: boolean }) {
+  const mine = (attempts ?? []).filter((a) => a.qid === q.id)
   const rounds = mine.filter((a, i) => a.sid === undefined || mine.findIndex((x) => x.sid === a.sid) === i)
   if (!rounds.length) return null
+  const ok = rounds.filter((a) => a.correct).length
+  const maxMs = Math.max(...rounds.map((a) => a.ms), 1)
+  const CONF = { low: '헷갈림', mid: '보통', high: '확신' } as const
   return (
     <div className="history" aria-label="이 문항 풀이 기록">
-      <span className="muted small">내 기록</span>
-      {rounds.map((a, i) => (
-        <span key={a.at} className={`hist ${a.correct ? 'ok' : 'ng'}`} title={new Date(a.at).toLocaleString()}>
-          {i + 1}회 {a.correct ? '○' : '✕'} <span className="muted">{dayFmt(a.at)}</span>
-          {reveal && letters && <span className="muted"> {a.selected.map((x) => 'ABCDE'[x]).join(',')}</span>}
-          {a.confidence === 'low' && <span className="muted"> ?</span>}
+      <div className="history-head">
+        <b>내 기록</b>
+        <span className="muted small">
+          {rounds.length}회 중 {ok}회 정답 ({Math.round((ok / rounds.length) * 100)}%)
         </span>
-      ))}
+      </div>
+      <ol className="history-chart">
+        {rounds.map((a, i) => {
+          const sec = Math.round(a.ms / 1000)
+          return (
+            <li key={a.at} className={a.correct ? 'ok' : 'ng'} title={new Date(a.at).toLocaleString()}>
+              <span className="h-time">{sec >= 60 ? `${Math.floor(sec / 60)}분 ${sec % 60}초` : `${sec}초`}</span>
+              <span className="h-bar">
+                <span style={{ height: `${Math.max(8, (a.ms / maxMs) * 100)}%` }} />
+              </span>
+              <span className="h-dot">{a.correct ? '○' : '✕'}</span>
+              <span className="h-pick">{letters ? a.selected.map((x) => 'ABCDE'[x]).join(',') : CONF[a.confidence]}</span>
+              <span className="h-label">
+                {a.sid === sid ? '이번' : `${i + 1}회`} · {dayFmt(a.at)}
+              </span>
+              {letters && <span className="h-label">{CONF[a.confidence]}</span>}
+            </li>
+          )
+        })}
+      </ol>
     </div>
   )
 }

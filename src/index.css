@@ -1165,28 +1165,76 @@ mark {
   font-size: 0.8rem;
 }
 
-/* 문항별 풀이 히스토리 */
+/* 문항별 풀이 히스토리 (제출 후 해설 안) */
 .history {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-.hist {
-  font-size: 0.8rem;
-  padding: 2px 8px;
-  border-radius: 999px;
   border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  background: var(--surface);
+}
+.history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.history-chart {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  align-items: flex-end;
+}
+.history-chart li {
+  flex: none;
+  min-width: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  --c: var(--ok);
+}
+.history-chart li.ng {
+  --c: var(--ng);
+}
+.h-time,
+.h-label {
+  font-size: 0.72rem;
+  color: var(--muted);
   white-space: nowrap;
 }
-.hist.ok {
-  border-color: var(--ok);
-  color: var(--ok);
+.h-bar {
+  height: 44px;
+  width: 18px;
+  display: flex;
+  align-items: flex-end;
+  background: var(--surface-2);
+  border-radius: 4px;
+  overflow: hidden;
 }
-.hist.ng {
-  border-color: var(--ng);
-  color: var(--ng);
+.h-bar span {
+  width: 100%;
+  background: var(--c);
+  opacity: 0.55;
+}
+.h-dot {
+  width: 24px;
+  height: 24px;
+  line-height: 22px;
+  text-align: center;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  color: var(--c);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.h-pick {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--c);
 }
 
 /* 밝은/다크 모드 전환 */
