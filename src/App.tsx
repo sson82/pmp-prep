@@ -6,6 +6,7 @@ import { Quiz } from './components/Quiz'
 import { Exam } from './components/Exam'
 import { Learn } from './components/Learn'
 import { Prolab } from './components/Prolab'
+import { ThemeToggle } from './components/ThemeToggle'
 import { isProlab } from './lib/origin'
 import { Stats } from './components/Stats'
 import { Wrong } from './components/Wrong'
@@ -109,6 +110,7 @@ function Main({ mode }: { mode: ServerMode }) {
             </button>
           ))}
         </nav>
+        <ThemeToggle />
       </header>
 
       <main className="app">

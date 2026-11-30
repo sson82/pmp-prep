@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FreqLevel } from '../lib/frequency'
 import { isProlab, SourceBadges } from '../lib/origin'
 import { highlight, Stem } from './Stem'
+import { ThemeToggle } from './ThemeToggle'
 import { shuffle } from '../lib/session'
 import { Insight } from './Insight'
 import type { Attempt, Confidence, Question, SessionMode } from '../types'
@@ -152,9 +153,12 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
           ✕ 종료
         </button>
         <span className="muted">{title}</span>
-        <span className="mono">
+        <span className="row">
+          <span className="mono">
           {idx + 1} / {queue.length}
           {remaining !== undefined && <span className={remaining < 300 ? 'warn' : ''}> · ⏱ {fmt(Math.max(0, remaining))}</span>}
+        </span>
+          <ThemeToggle />
         </span>
       </div>
       <div className="progress">
