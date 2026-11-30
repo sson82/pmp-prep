@@ -1,8 +1,8 @@
 /** 문항 지문. 마크다운 표(| a | b |) 블록은 표로 그린다 */
-export function Stem({ text }: { text: string }) {
+export function Stem({ text, sub }: { text: string; sub?: boolean }) {
   const blocks = text.split(/\n{2,}/)
   return (
-    <div className="stem">
+    <div className={sub ? 'stem stem-sub' : 'stem'}>
       {blocks.map((b, i) => {
         const rows = b.split('\n')
         if (rows.length > 1 && rows.every((r) => r.trim().startsWith('|'))) {

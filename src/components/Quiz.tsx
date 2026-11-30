@@ -27,6 +27,17 @@ interface Props {
   freq: Map<string, { count: number; level: FreqLevel }>
 }
 
+type Lang = 'both' | 'en' | 'ko'
+const LANG_KEY = 'pmp-prep:lang'
+const loadLang = (): Lang => {
+  try {
+    const v = localStorage.getItem(LANG_KEY)
+    return v === 'ko' || v === 'both' ? v : 'en'
+  } catch {
+    return 'en'
+  }
+}
+
 const sameSet = (a: number[], b: number[]) => a.length === b.length && a.every((x) => b.includes(x))
 const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`
 
@@ -37,6 +48,15 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
   const [selected, setSelected] = useState<number[]>([])
   const [confidence, setConfidence] = useState<Confidence>('mid')
   const [submitted, setSubmitted] = useState(false)
+  const [lang, setLangState] = useState<Lang>(loadLang)
+  const setLang = (l: Lang) => {
+    setLangState(l)
+    try {
+      localStorage.setItem(LANG_KEY, l)
+    } catch {
+      // 저장 실패 시 이번 세션에만 적용
+    }
+  }
   const [results, setResults] = useState<Result[]>([])
   const [ended, setDone] = useState(false)
   const [now, setNow] = useState(() => Date.now())
@@ -146,7 +166,23 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
           {submitted && q.answerBasis === 'review' && <span className="chip warn">정답 검토 필요</span>}
           {multi && <span className="chip warn">복수 선택 ({q.answer.length}개)</span>}
         </div>
-        <Stem text={q.stem} />
+        {q.stemEn && (
+          <div className="seg lang" role="radiogroup" aria-label="문제 언어">
+            {(
+              [
+                ['en', 'English'],
+                ['ko', '한글'],
+                ['both', '영문+한글'],
+              ] as const
+            ).map(([v, label]) => (
+              <button key={v} role="radio" aria-checked={lang === v} className={`lang-${v}${lang === v ? ' on' : ''}`} onClick={() => setLang(v)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        {q.stemEn && lang !== 'ko' && <Stem text={q.stemEn} />}
+        {(!q.stemEn || lang !== 'en') && <Stem text={q.stem} sub={!!q.stemEn && lang === 'both'} />}
 
         <ol className="options">
           {order.map((oi, pos) => {
@@ -160,7 +196,14 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
                 <button className={cls} onClick={() => toggle(oi)} disabled={submitted}>
                   <span className="key">{fixedOrder ? 'ABCDE'[pos] : pos + 1}</span>
                   <span className="opt-text">
-                    {q.options[oi]}
+                    {q.optionsEn?.[oi] && lang !== 'ko' ? (
+                      <>
+                        {q.optionsEn[oi]}
+                        {lang === 'both' && <span className="opt-ko">{q.options[oi]}</span>}
+                      </>
+                    ) : (
+                      q.options[oi]
+                    )}
                     {submitted && q.optionNotes?.[oi] && <span className="note">{q.optionNotes[oi]}</span>}
                   </span>
                 </button>

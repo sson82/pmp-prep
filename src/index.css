@@ -1043,3 +1043,55 @@ hr {
 .review-note b {
   margin-right: 6px;
 }
+
+/* 영문·한글 병기 (구매 문제집) */
+.seg.lang {
+  margin: 4px 0 10px;
+  font-size: 0.85rem;
+}
+.stem-sub {
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.opt-ko {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.9em;
+  color: var(--muted);
+}
+
+/* 언어 태그 색: English 파랑 · 한글 초록 · 영문+한글 보라 */
+.seg.lang button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.seg.lang button::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.seg.lang .lang-en {
+  color: var(--accent);
+}
+.seg.lang .lang-ko {
+  color: var(--ok);
+}
+.seg.lang .lang-both {
+  color: var(--ed7);
+}
+.seg.lang .lang-en.on {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.seg.lang .lang-ko.on {
+  background: var(--ok);
+  color: var(--accent-text);
+}
+.seg.lang .lang-both.on {
+  background: var(--ed7);
+  color: var(--accent-text);
+}
