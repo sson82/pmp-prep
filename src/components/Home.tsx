@@ -10,7 +10,7 @@ interface Props {
   dueCount: number
   sync: SyncStatus
   onReview: () => void
-  go: (v: 'learn' | 'exam' | 'wrong' | 'compare') => void
+  go: (v: 'learn' | 'prolab' | 'exam' | 'wrong' | 'compare') => void
 }
 
 const SYNC_LABEL: Record<SyncStatus, string> = {
@@ -72,6 +72,10 @@ export function Home({ data, bank, byId, dueCount, sync, onReview, go }: Props) 
         <button className="tile" onClick={() => go('learn')}>
           <b>문제 학습</b>
           <span className="muted">영역 → 주제별 체계 학습</span>
+        </button>
+        <button className="tile" onClick={() => go('prolab')}>
+          <b>기출 2250</b>
+          <span className="muted">구매 문제집 · 번호순 50문항 세트</span>
         </button>
         <button className="tile" onClick={() => go('exam')}>
           <b>실전 문제</b>

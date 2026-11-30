@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FreqLevel } from '../lib/frequency'
-import { SourceBadges } from '../lib/origin'
+import { isProlab, SourceBadges } from '../lib/origin'
+import { Stem } from './Stem'
 import { shuffle } from '../lib/session'
 import { Insight } from './Insight'
 import type { Attempt, Confidence, Question, SessionMode } from '../types'
@@ -44,7 +45,9 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
   const requeued = useRef(new Set<string>())
 
   const q = queue[idx]
-  const order = useMemo(() => (q ? shuffle(q.options.map((_, i) => i)) : []), [q])
+  // 구매 문제집은 해설이 보기 기호(A~E)를 가리키므로 순서를 섞지 않는다
+  const fixedOrder = q ? isProlab(q) : false
+  const order = useMemo(() => (q ? (isProlab(q) ? q.options.map((_, i) => i) : shuffle(q.options.map((_, i) => i))) : []), [q])
   const multi = q ? q.answer.length > 1 : false
   const remaining = timeLimitSec ? timeLimitSec - (now - startedAt) / 1000 : undefined
   const done = ended || (remaining !== undefined && remaining <= 0)
@@ -142,7 +145,7 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
           <span className="chip">{APPROACH_LABEL[q.approach]}</span>
           {multi && <span className="chip warn">복수 선택 ({q.answer.length}개)</span>}
         </div>
-        <p className="stem">{q.stem}</p>
+        <Stem text={q.stem} />
 
         <ol className="options">
           {order.map((oi, pos) => {
@@ -154,7 +157,7 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
             return (
               <li key={oi}>
                 <button className={cls} onClick={() => toggle(oi)} disabled={submitted}>
-                  <span className="key">{pos + 1}</span>
+                  <span className="key">{fixedOrder ? 'ABCDE'[pos] : pos + 1}</span>
                   <span className="opt-text">
                     {q.options[oi]}
                     {submitted && q.optionNotes?.[oi] && <span className="note">{q.optionNotes[oi]}</span>}

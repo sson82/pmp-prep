@@ -175,7 +175,7 @@ p {
   right: 0;
   z-index: 5;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   background: var(--surface);
   border-top: 1px solid var(--border);
   padding-bottom: env(safe-area-inset-bottom);
@@ -976,4 +976,56 @@ hr {
   font-weight: 700;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* 지문 속 표 (구매 문제집의 EVM·RACI 자료형 문항) */
+.stem p {
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+}
+.stem-table {
+  overflow-x: auto;
+  margin: 4px 0 10px;
+}
+.stem-table table {
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+.stem-table th,
+.stem-table td {
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+.stem-table th {
+  background: var(--surface-2);
+}
+
+/* 기출 2250 메뉴 */
+.set-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.set-grid .topic {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.set-grid .mini-track {
+  width: 100%;
+}
+.set-grid .topic.done {
+  border-color: var(--ok);
+}
+.pl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
 }

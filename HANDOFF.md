@@ -1,0 +1,16 @@
+# HANDOFF — PMP Prep
+
+## 2026-11-30 기출 2250 메뉴 (구매 문제집 ProLab PMP Exam v26.10)
+- 자료: 성은님 구매본 `Drive/001. 개인/002. PMP/PMP+기출+…zip` (= `private/inbox/pmp-2610.zip`, md5 동일). 개인 학습용·제3자 공유 금지 → git 금지, 사내 DB만.
+- 파싱: `python3 scripts/parse_prolab.py private/_out/PMP_Exam_KR_v26.10.txt private/_out/PMP_Exam_ENKR_v26.10.txt private/prolab/prolab-2610.json`
+  - 한글판 기준, 정답·해설은 원본(answerBasis official). 줄바꿈에서 사라진 띄어쓰기는 줄 폭이 다른 한영판과 맞춰 복원.
+  - 2250문항 전부 변환(복수정답 86, 표 문항 16 → 지문에 마크다운 표, `Stem` 컴포넌트가 표로 그림).
+- 분류: 에이전트가 ECO 코드·approach·tags만 붙임(`private/prolab/cls-out-*.json`) → 합쳐 `private/questions/prolab-2610.json` → `seed.mjs`로 사내 DB(pmpprep) 업로드. id `pl-2610-0001`~`2250`.
+  - 분포 People 906 / Process 807 / Business 537, predictive 1430 / agile 596 / hybrid 224. 애매 약 13%(B2↔B8 신규 법규, R3↔B3 백로그 변경은 배치마다 기준이 갈림).
+- 화면: 메뉴 `기출2250`(`src/components/Prolab.tsx`). 번호순 50문항 세트 45개·이어풀기·틀린 문항·무작위·번호 범위. 보기 순서 고정(A~E, 해설이 기호를 가리킴).
+  기본 문제은행(오늘의 학습·문제학습·실전)에는 섞지 않음. 오답관리·학습현황에는 포함.
+
+## 진행 중 / 다음
+- [진행] 정답 블라인드 검증: `private/prolab/verify/blind-*.json` → `solved-*.json`. 불일치는 판정 후 'review' 배지 + 해설에 대안.
+- [저녁] 문항별 보강(optionNotes·intent·perspective·tip) + 8판 관점(diffNote·edition). 성은님이 푸는 순서대로 세트 단위.
+- [이후] 2250 전체 출제 패턴 요약.

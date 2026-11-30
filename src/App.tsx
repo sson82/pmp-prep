@@ -5,6 +5,8 @@ import { Login } from './components/Login'
 import { Quiz } from './components/Quiz'
 import { Exam } from './components/Exam'
 import { Learn } from './components/Learn'
+import { Prolab } from './components/Prolab'
+import { isProlab } from './lib/origin'
 import { Stats } from './components/Stats'
 import { Wrong } from './components/Wrong'
 import { QUESTIONS } from './data/questions'
@@ -14,7 +16,7 @@ import { cachedServerQuestions, detectServer, fetchServerQuestions, uploadQuesti
 import { useStore } from './lib/useStore'
 import type { Question, SessionMode } from './types'
 
-type View = 'home' | 'learn' | 'exam' | 'wrong' | 'compare' | 'stats'
+type View = 'home' | 'learn' | 'prolab' | 'exam' | 'wrong' | 'compare' | 'stats'
 
 interface Session {
   key: number
@@ -27,6 +29,7 @@ interface Session {
 const NAV: { view: View; label: string; icon: string }[] = [
   { view: 'home', label: '홈', icon: '⌂' },
   { view: 'learn', label: '문제학습', icon: '◎' },
+  { view: 'prolab', label: '기출2250', icon: '▦' },
   { view: 'exam', label: '실전문제', icon: '⏱' },
   { view: 'wrong', label: '오답관리', icon: '✎' },
   { view: 'stats', label: '학습현황', icon: '▤' },
@@ -57,8 +60,16 @@ function Main({ mode }: { mode: ServerMode }) {
   const [view, setView] = useState<View>('home')
   const [session, setSession] = useState<Session | null>(null)
 
-  const bank = useMemo(() => [...QUESTIONS, ...serverQuestions, ...data.customQuestions], [serverQuestions, data.customQuestions])
+  // 구매 문제집(기출 2250)은 별도 메뉴에서만 출제하고, 기본 문제은행(오늘의 학습·문제학습·실전)에는 섞지 않는다
+  const prolab = useMemo(() => serverQuestions.filter(isProlab), [serverQuestions])
+  const bank = useMemo(
+    () => [...QUESTIONS, ...serverQuestions.filter((q) => !isProlab(q)), ...data.customQuestions],
+    [serverQuestions, data.customQuestions],
+  )
   const byId = useMemo(() => new Map(bank.map((q) => [q.id, q])), [bank])
+  // 오답관리·학습현황은 기출 2250 기록까지 포함
+  const allBank = useMemo(() => [...bank, ...prolab], [bank, prolab])
+  const allById = useMemo(() => new Map(allBank.map((q) => [q.id, q])), [allBank])
   const freq = useMemo(() => topicFrequency(bank), [bank])
 
   const start = (s: Omit<Session, 'key'>) => {
@@ -120,14 +131,15 @@ function Main({ mode }: { mode: ServerMode }) {
             onCompare={() => setView('compare')}
           />
         )}
+        {view === 'prolab' && <Prolab data={data} questions={prolab} onStudy={(title, qs) => start({ title, questions: qs, mode: 'practice' })} />}
         {view === 'exam' && <Exam data={data} bank={bank} onStart={(title, qs, timeLimitSec) => start({ title, questions: qs, mode: 'mock', timeLimitSec })} />}
-        {view === 'wrong' && <Wrong data={data} questions={wrongQuestions(data, bank)} freq={freq} onRetry={(title, qs) => start({ title, questions: qs, mode: 'wrong' })} />}
+        {view === 'wrong' && <Wrong data={data} questions={wrongQuestions(data, allBank)} freq={freq} onRetry={(title, qs) => start({ title, questions: qs, mode: 'wrong' })} />}
         {view === 'compare' && (
           <Compare onDrill={() => start({ title: '8판 집중', questions: shuffle(bank.filter((q) => q.edition === '8th')).slice(0, 20), mode: 'practice' })} />
         )}
         {view === 'stats' && <Stats
             data={data}
-            byId={byId}
+            byId={allById}
             commit={commit}
             sync={sync}
             backend={backend}
