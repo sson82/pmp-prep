@@ -1352,3 +1352,8 @@ mark {
   border: 1.5px dashed var(--ok);
   color: var(--ok);
 }
+
+.set-grid .resume {
+  color: var(--accent);
+  font-weight: 600;
+}

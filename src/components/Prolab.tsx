@@ -103,13 +103,21 @@ export function Prolab({ data, questions, onStudy }: Props) {
             const a = prolabNo(qs[0])
             const b = prolabNo(qs[qs.length - 1])
             const s = qs.filter((q) => data.cards[q.id]).length
+            const rest = qs.filter((q) => !data.cards[q.id])
             const ok = qs.filter((q) => lastCorrect.get(q.id) === true).length
             return (
               <li key={a}>
-                <button className={`topic${s === qs.length ? ' done' : ''}`} onClick={() => onStudy(`기출 #${a}~${b}`, qs)}>
+                <button
+                  className={`topic${s === qs.length ? ' done' : ''}`}
+                  onClick={() =>
+                    // 풀다 만 세트는 안 푼 문항부터 이어서, 다 푼 세트는 처음부터 다시
+                    rest.length && rest.length < qs.length ? onStudy(`기출 #${prolabNo(rest[0])}~${b} 이어서`, rest) : onStudy(`기출 #${a}~${b}`, qs)
+                  }
+                >
                   <b>
                     #{a}~{b}
                   </b>
+                  {rest.length > 0 && rest.length < qs.length && <span className="small resume">이어서 #{prolabNo(rest[0])}부터</span>}
                   <span className="muted small">
                     {s}/{qs.length}
                     {s > 0 && ` · 정답 ${Math.round((ok / s) * 100)}%`}
