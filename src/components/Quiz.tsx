@@ -213,7 +213,6 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
                     ) : (
                       <span>{highlight(q.options[oi], marksOn ? q.keyPhrases : undefined)}</span>
                     )}
-                    {submitted && q.optionNotes?.[oi] && <span className="note">{q.optionNotes[oi]}</span>}
                   </span>
                 </button>
               </li>
@@ -245,6 +244,7 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
             <strong>{correctNow ? '정답입니다' : '오답입니다'}</strong>
             {!correctNow && <span className="muted"> · 오답노트에 추가했고, 이 세션 끝에 한 번 더 나옵니다</span>}
             <p>{highlight(q.explanation, marksOn ? q.keyPhrases : undefined)}</p>
+            <WhyWrong q={q} order={order} letters={fixedOrder} marks={marksOn ? q.keyPhrases : undefined} />
             <ReviewNote q={q} />
             <Insight q={q} freq={q.topic ? freq.get(q.topic) : undefined} />
             <button className="btn primary" onClick={next}>
@@ -254,6 +254,23 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
         )}
       </article>
     </div>
+  )
+}
+
+/** 오답 보기가 왜 틀렸는지를 보기마다 한 줄씩. 정답 이유는 위 해설이 설명한다 */
+function WhyWrong({ q, order, letters, marks }: { q: Question; order: number[]; letters?: boolean; marks?: string[] }) {
+  if (!q.optionNotes?.length) return null
+  const rows = order.map((oi, pos) => ({ oi, key: letters ? 'ABCDE'[pos] : String(pos + 1) })).filter(({ oi }) => !q.answer.includes(oi) && q.optionNotes![oi])
+  if (!rows.length) return null
+  return (
+    <ul className="why-wrong">
+      {rows.map(({ oi, key }) => (
+        <li key={oi}>
+          <b>{key}</b>
+          <span>{highlight(q.optionNotes![oi], marks)}</span>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -339,6 +356,7 @@ function Summary({
                       정답: <span className="ok-text">{r.q.answer.map((i) => r.q.options[i]).join(', ')}</span>
                     </p>
                     <p>{r.q.explanation}</p>
+                    {isProlab(r.q) && <WhyWrong q={r.q} order={r.q.options.map((_, i) => i)} letters />}
                     <ReviewNote q={r.q} />
                     <Insight q={r.q} freq={r.q.topic ? freq.get(r.q.topic) : undefined} />
                   </div>
