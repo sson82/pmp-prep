@@ -207,11 +207,11 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
                   <span className="opt-text">
                     {q.optionsEn?.[oi] && lang !== 'ko' ? (
                       <>
-                        {highlight(q.optionsEn[oi], marksOn ? q.keyPhrasesEn : undefined)}
+                        <span>{highlight(q.optionsEn[oi], marksOn ? q.keyPhrasesEn : undefined)}</span>
                         {lang === 'both' && <span className="opt-ko">{highlight(q.options[oi], marksOn ? q.keyPhrases : undefined)}</span>}
                       </>
                     ) : (
-                      highlight(q.options[oi], marksOn ? q.keyPhrases : undefined)
+                      <span>{highlight(q.options[oi], marksOn ? q.keyPhrases : undefined)}</span>
                     )}
                     {submitted && q.optionNotes?.[oi] && <span className="note">{q.optionNotes[oi]}</span>}
                   </span>

@@ -1123,7 +1123,8 @@ mark {
   background: rgb(255 214 10 / 38%);
   color: inherit;
   border-radius: 3px;
-  padding: 0 2px;
+  /* 글자 폭을 바꾸지 않는다 — 켜고 끌 때 줄바꿈 위치가 달라지면 안 된다 */
+  padding: 0;
 }
 
 /* 제출 후: 정답 보기의 핵심은 초록, 오답 보기의 함정 신호어는 빨강 */
