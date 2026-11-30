@@ -1125,3 +1125,14 @@ mark {
   border-radius: 3px;
   padding: 0 2px;
 }
+
+/* 제출 후: 정답 보기의 핵심은 초록, 오답 보기의 함정 신호어는 빨강 */
+.options.done .opt.right mark {
+  background: color-mix(in srgb, var(--ok) 35%, transparent);
+}
+.options.done .opt:not(.right) mark {
+  background: color-mix(in srgb, var(--ng) 30%, transparent);
+}
+.mark-toggle.on {
+  font-weight: 600;
+}

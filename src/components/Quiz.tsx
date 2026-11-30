@@ -186,14 +186,14 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
         )}
         {(q.keyPhrases?.length || q.keyPhrasesEn?.length) ? (
           <button className={`mark-toggle${marksOn ? ' on' : ''}`} aria-pressed={marksOn} onClick={() => setMarksOn(!marksOn)}>
-            핵심 표시 {marksOn ? '켬' : '끔'}
+            핵심
           </button>
         ) : null}
         </div>
         {q.stemEn && lang !== 'ko' && <Stem text={q.stemEn} marks={marksOn ? q.keyPhrasesEn : undefined} />}
         {(!q.stemEn || lang !== 'en') && <Stem text={q.stem} sub={!!q.stemEn && lang === 'both'} marks={marksOn ? q.keyPhrases : undefined} />}
 
-        <ol className="options">
+        <ol className={submitted ? 'options done' : 'options'}>
           {order.map((oi, pos) => {
             const picked = selected.includes(oi)
             const isAns = q.answer.includes(oi)
@@ -207,11 +207,11 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
                   <span className="opt-text">
                     {q.optionsEn?.[oi] && lang !== 'ko' ? (
                       <>
-                        {highlight(q.optionsEn[oi], marksOn && submitted ? q.keyPhrasesEn : undefined)}
-                        {lang === 'both' && <span className="opt-ko">{highlight(q.options[oi], marksOn && submitted ? q.keyPhrases : undefined)}</span>}
+                        {highlight(q.optionsEn[oi], marksOn ? q.keyPhrasesEn : undefined)}
+                        {lang === 'both' && <span className="opt-ko">{highlight(q.options[oi], marksOn ? q.keyPhrases : undefined)}</span>}
                       </>
                     ) : (
-                      highlight(q.options[oi], marksOn && submitted ? q.keyPhrases : undefined)
+                      highlight(q.options[oi], marksOn ? q.keyPhrases : undefined)
                     )}
                     {submitted && q.optionNotes?.[oi] && <span className="note">{q.optionNotes[oi]}</span>}
                   </span>
@@ -244,7 +244,7 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
           <div className={`feedback ${correctNow ? 'ok' : 'ng'}`}>
             <strong>{correctNow ? '정답입니다' : '오답입니다'}</strong>
             {!correctNow && <span className="muted"> · 오답노트에 추가했고, 이 세션 끝에 한 번 더 나옵니다</span>}
-            <p>{q.explanation}</p>
+            <p>{highlight(q.explanation, marksOn ? q.keyPhrases : undefined)}</p>
             <ReviewNote q={q} />
             <Insight q={q} freq={q.topic ? freq.get(q.topic) : undefined} />
             <button className="btn primary" onClick={next}>
