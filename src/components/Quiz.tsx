@@ -252,8 +252,8 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
             <p>{highlight(q.explanation, marksOn ? q.keyPhrases : undefined)}</p>
             <WhyWrong q={q} order={order} letters={fixedOrder} marks={marksOn ? q.keyPhrases : undefined} />
             <ReviewNote q={q} />
-            <History q={q} attempts={attempts} sid={sid} letters={fixedOrder} />
             <Insight q={q} freq={q.topic ? freq.get(q.topic) : undefined} />
+            <History q={q} attempts={attempts} sid={sid} letters={fixedOrder} />
             <button className="btn primary" onClick={next}>
               다음 →
             </button>
