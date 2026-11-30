@@ -1311,3 +1311,11 @@ mark {
 .src-cap + p {
   margin-top: 2px;
 }
+
+/* 문제 위 태그 색: 영역(People 파랑 · Process 초록 · Business 주황), 방식(예측형 회청 · 애자일 청록 · 하이브리드 보라) */
+.chip.dom-people { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.chip.dom-process { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.chip.dom-business { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+.chip.ap-predictive { background: color-mix(in srgb, var(--muted) 20%, transparent); color: var(--text); }
+.chip.ap-agile { background: color-mix(in srgb, var(--ed8) 20%, transparent); color: var(--ed8); }
+.chip.ap-hybrid { background: color-mix(in srgb, var(--ed7) 20%, transparent); color: var(--ed7); }

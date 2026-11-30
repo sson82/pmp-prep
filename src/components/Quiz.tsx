@@ -173,10 +173,10 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
 
       <article className="card">
         <div className="chips">
-          <span className="chip">{DOMAIN_LABEL[q.domain].split(' ')[0]}</span>
+          <span className={`chip dom-${q.domain}`}>{DOMAIN_LABEL[q.domain].split(' ')[0]}</span>
           <SourceBadges q={q} />
           <span className={`chip ed-${q.edition}`}>{EDITION_LABEL[q.edition]}</span>
-          <span className="chip">{APPROACH_LABEL[q.approach]}</span>
+          <span className={`chip ap-${q.approach}`}>{APPROACH_LABEL[q.approach]}</span>
           {submitted && q.answerBasis === 'review' && <span className="chip warn">정답 검토 필요</span>}
           {multi && <span className="chip warn">복수 선택 ({q.answer.length}개)</span>}
         </div>
