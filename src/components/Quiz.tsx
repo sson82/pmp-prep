@@ -24,6 +24,8 @@ interface Props {
   onExit: () => void
   /** 세션 키: 기록에 남겨 회차별 점수 추이를 만든다 */
   sid: number
+  /** 전체 풀이 기록 — 문항별 히스토리 표시에 쓴다 */
+  attempts?: Attempt[]
   freq: Map<string, { count: number; level: FreqLevel }>
 }
 
@@ -41,7 +43,7 @@ const loadLang = (): Lang => {
 const sameSet = (a: number[], b: number[]) => a.length === b.length && a.every((x) => b.includes(x))
 const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`
 
-export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, sid, freq }: Props) {
+export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, sid, freq, attempts }: Props) {
   const isMock = mode === 'mock'
   const [queue, setQueue] = useState(questions)
   const [idx, setIdx] = useState(0)
@@ -160,6 +162,7 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
       </div>
 
       <article className="card">
+        {!isMock && <History q={q} attempts={attempts} sid={sid} reveal={submitted} letters={fixedOrder} />}
         <div className="chips">
           <span className="chip">{DOMAIN_LABEL[q.domain].split(' ')[0]}</span>
           <SourceBadges q={q} />
@@ -253,6 +256,33 @@ export function Quiz({ title, questions, mode, timeLimitSec, onRecord, onExit, s
           </div>
         )}
       </article>
+    </div>
+  )
+}
+
+const dayFmt = (t: number) => {
+  const d = new Date(t)
+  return `${d.getMonth() + 1}/${d.getDate()}`
+}
+
+/**
+ * 이 문항을 전에 풀었던 기록. 풀기 전에는 지난 세션의 맞음/틀림만, 제출 후에는 이번 풀이와 고른 보기까지 보여 준다.
+ * 같은 세션의 재출제는 한 번으로 친다(첫 시도 기준).
+ */
+function History({ q, attempts, sid, reveal, letters }: { q: Question; attempts?: Attempt[]; sid: number; reveal: boolean; letters: boolean }) {
+  const mine = (attempts ?? []).filter((a) => a.qid === q.id && (reveal || a.sid !== sid))
+  const rounds = mine.filter((a, i) => a.sid === undefined || mine.findIndex((x) => x.sid === a.sid) === i)
+  if (!rounds.length) return null
+  return (
+    <div className="history" aria-label="이 문항 풀이 기록">
+      <span className="muted small">내 기록</span>
+      {rounds.map((a, i) => (
+        <span key={a.at} className={`hist ${a.correct ? 'ok' : 'ng'}`} title={new Date(a.at).toLocaleString()}>
+          {i + 1}회 {a.correct ? '○' : '✕'} <span className="muted">{dayFmt(a.at)}</span>
+          {reveal && letters && <span className="muted"> {a.selected.map((x) => 'ABCDE'[x]).join(',')}</span>}
+          {a.confidence === 'low' && <span className="muted"> ?</span>}
+        </span>
+      ))}
     </div>
   )
 }

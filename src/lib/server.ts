@@ -82,7 +82,8 @@ export async function fetchServerQuestions(): Promise<Question[]> {
   if (!res.ok) return cachedServerQuestions()
   const qs = (await res.json()) as Question[]
   try {
-    localStorage.setItem(Q_CACHE, JSON.stringify(qs))
+    // 구매 문제집(pl-)은 수 MB라 기기 캐시에서 뺀다 — 학습 기록이 쓸 저장 공간을 남긴다
+    localStorage.setItem(Q_CACHE, JSON.stringify(qs.filter((q) => !q.id.startsWith('pl-'))))
   } catch {
     // 저장 공간 부족 시 캐시 없이 동작
   }

@@ -85,6 +85,7 @@ function Main({ mode }: { mode: ServerMode }) {
           key={session.key}
           sid={session.key}
           freq={freq}
+          attempts={data.attempts}
           onRecord={record}
           onExit={() => {
             setSession(null)

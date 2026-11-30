@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Attempt, Question, StoreData } from '../types'
-import { mergeStores, startCloudSync, type CloudSync, type SyncStatus } from './cloud'
+import { MAX_HISTORY, mergeStores, startCloudSync, type CloudSync, type SyncStatus } from './cloud'
 import { loadGistConfig, startGistSync } from './gist'
 import { startServerSync, type ServerMode } from './server'
 import { grade, newCard, schedule } from './srs'
@@ -97,7 +97,7 @@ export function useStore(serverMode: ServerMode) {
         return {
           ...d,
           cards: { ...d.cards, [q.id]: schedule(card, grade(a.correct, a.ms, a.confidence), now) },
-          attempts: [...d.attempts, { ...a, qid: q.id, at: now }].slice(-3000),
+          attempts: [...d.attempts, { ...a, qid: q.id, at: now }].slice(-MAX_HISTORY),
         }
       })
     },

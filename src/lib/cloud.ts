@@ -31,7 +31,8 @@ declare global {
   }
 }
 
-export const MAX_HISTORY = 3000
+// 기출 2250을 2~3회독하면 7천 건 안팎 — 문항별 히스토리가 잘리지 않도록 넉넉히 둔다
+export const MAX_HISTORY = 12000
 
 export type CompactAttempt = [string, number, 0 | 1, number, string, string, string, number?]
 const CONF: Confidence[] = ['low', 'mid', 'high']

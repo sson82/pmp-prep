@@ -1164,3 +1164,27 @@ mark {
   color: var(--ng);
   font-size: 0.8rem;
 }
+
+/* 문항별 풀이 히스토리 */
+.history {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.hist {
+  font-size: 0.8rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.hist.ok {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.hist.ng {
+  border-color: var(--ng);
+  color: var(--ng);
+}
