@@ -1,8 +1,10 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { GLOSSARY, GLOSSARY_SECTIONS, type Term } from '../data/glossary'
 import { CONFUSABLES, PRINCIPLES } from '../data/studyNotes'
 import { CALC_GROUPS, checkAnswer, makeProblem, type CalcProblem } from '../lib/calc'
 import { termSections, termsIn } from '../lib/glossary'
+import { usePaged } from '../lib/usePaged'
+import { Pager } from './Pager'
 import type { Question, StoreData } from '../types'
 
 type Tab = 'terms' | 'formula' | 'calc' | 'pairs' | 'rules'
@@ -15,40 +17,6 @@ const TABS: [Tab, string][] = [
 ]
 
 const SECTION_OF = termSections()
-
-/** 목록을 쪽으로 나눈다. resetKey(필터 조건)가 바뀌면 1쪽으로 돌아간다. */
-function usePaged<T>(rows: T[], size: number, resetKey: string) {
-  const [at, setAt] = useState({ key: resetKey, page: 0 })
-  const top = useRef<HTMLDivElement>(null)
-  const pages = Math.max(1, Math.ceil(rows.length / size))
-  const cur = at.key === resetKey ? Math.min(at.page, pages - 1) : 0
-  const go = (n: number) => {
-    setAt({ key: resetKey, page: Math.max(0, Math.min(pages - 1, n)) })
-    top.current?.scrollIntoView({ block: 'start' })
-  }
-  return { slice: rows.slice(cur * size, cur * size + size), page: cur, pages, go, top }
-}
-
-function Pager({ page, pages, go }: { page: number; pages: number; go: (n: number) => void }) {
-  if (pages <= 1) return null
-  return (
-    <nav className="pager" aria-label="쪽 이동">
-      <button className="btn" onClick={() => go(page - 1)} disabled={page === 0}>
-        ‹ 이전
-      </button>
-      <select className="select compact" value={page} onChange={(e) => go(Number(e.target.value))} aria-label="쪽 선택">
-        {Array.from({ length: pages }, (_, i) => (
-          <option key={i} value={i}>
-            {i + 1} / {pages}
-          </option>
-        ))}
-      </select>
-      <button className="btn" onClick={() => go(page + 1)} disabled={page === pages - 1}>
-        다음 ›
-      </button>
-    </nav>
-  )
-}
 
 interface Props {
   data: StoreData

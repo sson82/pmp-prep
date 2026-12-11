@@ -1511,6 +1511,7 @@ code.formula {
   padding-top: 12px;
   border-top: 1px solid var(--border);
 }
-.study .card {
+.study .card,
+.card.paged {
   scroll-margin-top: 70px;
 }

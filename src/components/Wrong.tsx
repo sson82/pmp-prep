@@ -2,7 +2,9 @@ import { useState } from 'react'
 import type { FreqLevel } from '../lib/frequency'
 import type { Domain, Question, StoreData } from '../types'
 import { DOMAIN_LABEL } from '../types'
+import { usePaged } from '../lib/usePaged'
 import { Insight } from './Insight'
+import { Pager } from './Pager'
 
 type Filter = 'all' | 'confident' | 'due' | Domain
 
@@ -19,6 +21,16 @@ export function Wrong({ data, questions, freq, onRetry }: Props) {
   const [filter, setFilter] = useState<Filter>('all')
   const [topic, setTopic] = useState('')
 
+  // 확신하고 틀린 적이 있는 문항: 잘못 알고 있는 개념 신호
+  const confidentWrong = new Set(data.attempts.filter((a) => !a.correct && a.confidence === 'high').map((a) => a.qid))
+  const now = Date.now()
+  const byFilter = questions.filter((q) =>
+    filter === 'all' ? true : filter === 'confident' ? confidentWrong.has(q.id) : filter === 'due' ? data.cards[q.id].due <= now : q.domain === filter,
+  )
+  const topics = [...new Set(byFilter.map((q) => q.topic).filter(Boolean))] as string[]
+  const shown = topic ? byFilter.filter((q) => q.topic === topic) : byFilter
+  const pg = usePaged(shown, 10, `${filter}|${topic}`)
+
   if (questions.length === 0) {
     return (
       <div className="card empty">
@@ -28,14 +40,6 @@ export function Wrong({ data, questions, freq, onRetry }: Props) {
     )
   }
 
-  // 확신하고 틀린 적이 있는 문항: 잘못 알고 있는 개념 신호
-  const confidentWrong = new Set(data.attempts.filter((a) => !a.correct && a.confidence === 'high').map((a) => a.qid))
-  const now = Date.now()
-  const byFilter = questions.filter((q) =>
-    filter === 'all' ? true : filter === 'confident' ? confidentWrong.has(q.id) : filter === 'due' ? data.cards[q.id].due <= now : q.domain === filter,
-  )
-  const topics = [...new Set(byFilter.map((q) => q.topic).filter(Boolean))] as string[]
-  const shown = topic ? byFilter.filter((q) => q.topic === topic) : byFilter
   const lastWrong = (id: string) => [...data.attempts].reverse().find((a) => a.qid === id && !a.correct)
   const chips: [Filter, string, number][] = [
     ['all', '전체', questions.length],
@@ -45,7 +49,7 @@ export function Wrong({ data, questions, freq, onRetry }: Props) {
   ]
 
   return (
-    <div className="card">
+    <div className="card paged" ref={pg.top}>
       <div className="row between">
         <h2>오답 관리</h2>
         <button className="btn primary" disabled={shown.length === 0} onClick={() => onRetry('오답 다시 풀기', shown)}>
@@ -78,7 +82,7 @@ export function Wrong({ data, questions, freq, onRetry }: Props) {
       )}
       {filter === 'confident' && <p className="muted small">확신하고 틀린 문항은 개념을 잘못 알고 있다는 신호입니다. 해설과 관점을 먼저 읽고 다시 푸세요.</p>}
       <ul className="review-list">
-        {shown.map((q) => {
+        {pg.slice.map((q) => {
           const c = data.cards[q.id]
           const lw = lastWrong(q.id)
           return (
@@ -107,6 +111,7 @@ export function Wrong({ data, questions, freq, onRetry }: Props) {
           )
         })}
       </ul>
+      <Pager page={pg.page} pages={pg.pages} go={pg.go} />
     </div>
   )
 }
