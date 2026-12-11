@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { resetQuestions } from '../lib/cloud'
 import { prolabNo } from '../lib/origin'
 import { shuffle } from '../lib/session'
 import type { Question, StoreData } from '../types'
@@ -8,12 +9,13 @@ interface Props {
   /** 구매 문제집 문항 (번호순 정렬 전) */
   questions: Question[]
   onStudy: (title: string, qs: Question[]) => void
+  commit: (fn: (d: StoreData) => StoreData) => void
 }
 
 const SET = 50
 
 /** 기출 2250: 구매 문제집(ProLab PMP Exam)을 원본 번호 순서대로 50문항씩 푼다 */
-export function Prolab({ data, questions, onStudy }: Props) {
+export function Prolab({ data, questions, onStudy, commit }: Props) {
   const all = useMemo(() => [...questions].sort((a, b) => prolabNo(a) - prolabNo(b)), [questions])
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -126,6 +128,17 @@ export function Prolab({ data, questions, onStudy }: Props) {
                     <span style={{ width: `${(s / qs.length) * 100}%` }} />
                   </span>
                 </button>
+                {s > 0 && (
+                  <button
+                    className="link small set-reset"
+                    onClick={() => {
+                      if (confirm(`#${a}~${b} 세트의 풀이 기록 ${s}문항을 지울까요?\n진도·정답률·오답관리·학습현황에서 모두 빠지고 되돌릴 수 없습니다.`))
+                        commit((d) => resetQuestions(d, qs.map((q) => q.id), Date.now()))
+                    }}
+                  >
+                    기록 지우기
+                  </button>
+                )}
               </li>
             )
           })}

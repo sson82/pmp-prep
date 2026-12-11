@@ -1515,3 +1515,19 @@ code.formula {
 .card.paged {
   scroll-margin-top: 70px;
 }
+
+.set-grid li {
+  display: flex;
+  flex-direction: column;
+}
+.set-grid .topic {
+  flex: 1;
+}
+.set-reset {
+  align-self: flex-end;
+  padding: 4px 2px 0;
+  color: var(--muted);
+}
+.set-reset:hover {
+  color: var(--ng);
+}

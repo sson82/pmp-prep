@@ -136,7 +136,7 @@ function Main({ mode }: { mode: ServerMode }) {
             onCompare={() => setView('compare')}
           />
         )}
-        {view === 'prolab' && <Prolab data={data} questions={prolab} onStudy={(title, qs) => start({ title, questions: qs, mode: 'practice' })} />}
+        {view === 'prolab' && <Prolab data={data} questions={prolab} commit={commit} onStudy={(title, qs) => start({ title, questions: qs, mode: 'practice' })} />}
         {view === 'exam' && <Exam data={data} bank={bank} onStart={(title, qs, timeLimitSec) => start({ title, questions: qs, mode: 'mock', timeLimitSec })} />}
         {view === 'wrong' && <Wrong data={data} questions={wrongQuestions(data, allBank)} freq={freq} onRetry={(title, qs) => start({ title, questions: qs, mode: 'wrong' })} />}
         {view === 'study' && <Study data={data} bank={allBank} />}

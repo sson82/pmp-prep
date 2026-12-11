@@ -103,6 +103,7 @@ interface ProgressBody {
   cards?: StoreData['cards']
   settings?: StoreData['settings']
   customQuestions?: Question[]
+  resets?: Record<string, number>
   updatedAt?: number
   a?: CompactAttempt[]
 }
@@ -151,6 +152,7 @@ export function startServerSync(onRemote: (r: Remote) => void, onStatus: (s: Syn
       cards: data.cards,
       settings: data.settings,
       customQuestions: data.customQuestions,
+      resets: data.resets,
       updatedAt,
       a: data.attempts.slice(-MAX_HISTORY).map(pack),
     }

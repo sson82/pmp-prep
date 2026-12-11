@@ -118,6 +118,7 @@ export function startGistSync(config: GistConfig, onRemote: (r: Remote) => void,
         cards: data.cards,
         settings: data.settings,
         customQuestions: data.customQuestions,
+        resets: data.resets,
         updatedAt,
         a: data.attempts.slice(-MAX_HISTORY).map(pack),
       })

@@ -61,12 +61,18 @@ export const unpack = (c: CompactAttempt): Attempt => ({
 
 /** 두 기기의 진행 데이터를 병합: 카드는 마지막 풀이 시점 기준, 풀이 기록은 합집합 */
 export function mergeStores(local: StoreData, remote: Partial<StoreData> & { updatedAt?: number }, localUpdatedAt: number): StoreData {
+  // 지운 기록: 두 쪽의 지움 시각 중 늦은 것을 따른다
+  const resets: Record<string, number> = { ...local.resets }
+  for (const [id, t] of Object.entries(remote.resets ?? {})) if (t > (resets[id] ?? 0)) resets[id] = t
+  const alive = (qid: string, at: number) => at > (resets[qid] ?? 0)
   const cards: Record<string, CardState> = { ...local.cards }
   for (const [id, rc] of Object.entries(remote.cards ?? {})) {
     if (!cards[id] || rc.lastAt > cards[id].lastAt) cards[id] = rc
   }
+  for (const [id, c] of Object.entries(cards)) if (!alive(id, c.lastAt)) delete cards[id]
   const seen = new Set(local.attempts.map((a) => `${a.qid}@${a.at}`))
   const attempts = [...local.attempts, ...(remote.attempts ?? []).filter((a) => !seen.has(`${a.qid}@${a.at}`))]
+    .filter((a) => alive(a.qid, a.at))
     .sort((a, b) => a.at - b.at)
     .slice(-MAX_HISTORY)
   const remoteNewer = (remote.updatedAt ?? 0) > localUpdatedAt
@@ -74,8 +80,22 @@ export function mergeStores(local: StoreData, remote: Partial<StoreData> & { upd
     ...local,
     cards,
     attempts,
+    ...(Object.keys(resets).length ? { resets } : {}),
     settings: remoteNewer && remote.settings ? remote.settings : local.settings,
     customQuestions: remoteNewer && remote.customQuestions ? remote.customQuestions : local.customQuestions,
+  }
+}
+
+/** 고른 문항의 학습 기록(카드·풀이)을 지운다. 지움 시각을 남겨 다른 기기·서버의 옛 기록이 되살아나지 않게 한다. */
+export function resetQuestions(d: StoreData, ids: Iterable<string>, now: number): StoreData {
+  const gone = new Set(ids)
+  const resets = { ...d.resets }
+  for (const id of gone) resets[id] = now
+  return {
+    ...d,
+    cards: Object.fromEntries(Object.entries(d.cards).filter(([id]) => !gone.has(id))),
+    attempts: d.attempts.filter((a) => !gone.has(a.qid)),
+    resets,
   }
 }
 
@@ -148,7 +168,7 @@ export async function startCloudSync(
     pending = undefined
     writing = true
     try {
-      const p = { cards: data.cards, settings: data.settings, customQuestions: data.customQuestions }
+      const p = { cards: data.cards, settings: data.settings, customQuestions: data.customQuestions, resets: data.resets }
       const pKey = JSON.stringify(p)
       const h = { a: data.attempts.slice(-MAX_HISTORY).map(pack) }
       const hKey = JSON.stringify(h)

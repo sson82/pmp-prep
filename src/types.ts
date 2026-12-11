@@ -80,6 +80,8 @@ export interface StoreData {
   attempts: Attempt[]
   customQuestions: Question[]
   settings: Settings
+  /** 문항별 기록 지움 시각. 이 시각 이전의 카드·풀이는 병합 때 되살아나지 않는다(기기 간 삭제 전파용). */
+  resets?: Record<string, number>
 }
 
 export const DOMAIN_LABEL: Record<Domain, string> = {
