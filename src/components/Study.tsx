@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { GLOSSARY, GLOSSARY_SECTIONS, type Term } from '../data/glossary'
 import { CONFUSABLES, PRINCIPLES } from '../data/studyNotes'
 import { CALC_GROUPS, checkAnswer, makeProblem, type CalcProblem } from '../lib/calc'
@@ -15,6 +15,40 @@ const TABS: [Tab, string][] = [
 ]
 
 const SECTION_OF = termSections()
+
+/** 목록을 쪽으로 나눈다. resetKey(필터 조건)가 바뀌면 1쪽으로 돌아간다. */
+function usePaged<T>(rows: T[], size: number, resetKey: string) {
+  const [at, setAt] = useState({ key: resetKey, page: 0 })
+  const top = useRef<HTMLDivElement>(null)
+  const pages = Math.max(1, Math.ceil(rows.length / size))
+  const cur = at.key === resetKey ? Math.min(at.page, pages - 1) : 0
+  const go = (n: number) => {
+    setAt({ key: resetKey, page: Math.max(0, Math.min(pages - 1, n)) })
+    top.current?.scrollIntoView({ block: 'start' })
+  }
+  return { slice: rows.slice(cur * size, cur * size + size), page: cur, pages, go, top }
+}
+
+function Pager({ page, pages, go }: { page: number; pages: number; go: (n: number) => void }) {
+  if (pages <= 1) return null
+  return (
+    <nav className="pager" aria-label="쪽 이동">
+      <button className="btn" onClick={() => go(page - 1)} disabled={page === 0}>
+        ‹ 이전
+      </button>
+      <select className="select compact" value={page} onChange={(e) => go(Number(e.target.value))} aria-label="쪽 선택">
+        {Array.from({ length: pages }, (_, i) => (
+          <option key={i} value={i}>
+            {i + 1} / {pages}
+          </option>
+        ))}
+      </select>
+      <button className="btn" onClick={() => go(page + 1)} disabled={page === pages - 1}>
+        다음 ›
+      </button>
+    </nav>
+  )
+}
 
 interface Props {
   data: StoreData
@@ -81,6 +115,8 @@ function TermList({ data, bank, formulaOnly }: Props & { formulaOnly?: boolean }
     return list
   }, [query, section, weakOnly, weak, formulaOnly])
 
+  const pg = usePaged(rows, 6, `${query}|${section}|${weakOnly}|${formulaOnly}`)
+
   const reveal = (name: string) =>
     setShown((s) => {
       const n = new Set(s)
@@ -90,7 +126,7 @@ function TermList({ data, bank, formulaOnly }: Props & { formulaOnly?: boolean }
     })
 
   return (
-    <div className="card">
+    <div className="card" ref={pg.top}>
       <div className="study-filters">
         <input type="search" placeholder={formulaOnly ? '계산식 검색 (예: CPI, 여유)' : '용어 검색 (예: 헌장, EAC, backlog)'} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="검색" />
         <select className="select compact" value={section} onChange={(e) => setSection(e.target.value)} aria-label="분야">
@@ -122,7 +158,7 @@ function TermList({ data, bank, formulaOnly }: Props & { formulaOnly?: boolean }
         <p className="muted">{weakOnly && weak.size === 0 ? '아직 틀린 문항이 없습니다.' : '조건에 맞는 항목이 없습니다.'}</p>
       ) : (
         <ul className="term-list">
-          {rows.map(({ t, section: s }) => {
+          {pg.slice.map(({ t, section: s }) => {
             const open = !hide || shown.has(t.name)
             return (
               <li key={t.name} className={hide ? 'term-item hideable' : 'term-item'} onClick={hide ? () => reveal(t.name) : undefined}>
@@ -139,6 +175,7 @@ function TermList({ data, bank, formulaOnly }: Props & { formulaOnly?: boolean }
           })}
         </ul>
       )}
+      <Pager page={pg.page} pages={pg.pages} go={pg.go} />
     </div>
   )
 }
@@ -244,8 +281,9 @@ function Pairs() {
   const [hide, setHide] = useState(false)
   const [shown, setShown] = useState<Set<number>>(new Set())
   const rows = CONFUSABLES.map((c, i) => ({ c, i })).filter(({ c }) => group === '전체' || c.group === group)
+  const pg = usePaged(rows, 5, group)
   return (
-    <div className="card">
+    <div className="card" ref={pg.top}>
       <div className="row between study-toggles">
         <select className="select compact" value={group} onChange={(e) => setGroup(e.target.value)} aria-label="분야">
           <option>전체</option>
@@ -266,7 +304,7 @@ function Pairs() {
         </label>
       </div>
       <ul className="term-list">
-        {rows.map(({ c, i }) => {
+        {pg.slice.map(({ c, i }) => {
           const open = !hide || shown.has(i)
           return (
             <li
@@ -313,6 +351,7 @@ function Pairs() {
           )
         })}
       </ul>
+      <Pager page={pg.page} pages={pg.pages} go={pg.go} />
     </div>
   )
 }
@@ -321,8 +360,9 @@ function Rules() {
   const tags = ['전체', '공통', '예측형', '애자일', '사람']
   const [tag, setTag] = useState('전체')
   const rows = PRINCIPLES.filter((p) => tag === '전체' || p.tag === tag)
+  const pg = usePaged(rows, 5, tag)
   return (
-    <div className="card">
+    <div className="card" ref={pg.top}>
       <p className="muted">상황 문제에서 보기를 가르는 판단 기준입니다. 보기 네 개가 모두 그럴듯할 때 이 기준으로 걸러 냅니다.</p>
       <div className="seg study-tags">
         {tags.map((t) => (
@@ -331,8 +371,8 @@ function Rules() {
           </button>
         ))}
       </div>
-      <ol className="term-list rules">
-        {rows.map((p) => (
+      <ol className="term-list rules" start={pg.page * 5 + 1}>
+        {pg.slice.map((p) => (
           <li key={p.title} className="term-item">
             <div className="term-head">
               <b>{p.title}</b>
@@ -349,6 +389,7 @@ function Rules() {
           </li>
         ))}
       </ol>
+      <Pager page={pg.page} pages={pg.pages} go={pg.go} />
     </div>
   )
 }

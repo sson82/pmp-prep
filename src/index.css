@@ -1502,3 +1502,15 @@ code.formula {
   color: var(--accent);
   font-size: 0.85rem;
 }
+
+.pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.study .card {
+  scroll-margin-top: 70px;
+}
