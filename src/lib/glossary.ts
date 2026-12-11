@@ -1,4 +1,4 @@
-import { GLOSSARY, type Term } from '../data/glossary'
+import { GLOSSARY, GLOSSARY_SECTIONS, type Term } from '../data/glossary'
 import type { Question } from '../types'
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -33,4 +33,14 @@ export function termsIn(q: Question, max = 8): Term[] {
     .sort((a, b) => a.at - b.at)
     .slice(0, max)
     .map((h) => h.t)
+}
+
+/** 용어마다 분야 이름을 붙인다 (GLOSSARY 와 같은 순서) */
+export function termSections(): string[] {
+  const starts = GLOSSARY_SECTIONS.map(([label, first]) => ({ label, at: GLOSSARY.findIndex((t) => t.name === first) }))
+  return GLOSSARY.map((_, i) => {
+    let label = starts[0].label
+    for (const s of starts) if (s.at >= 0 && s.at <= i) label = s.label
+    return label
+  })
 }

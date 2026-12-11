@@ -2017,3 +2017,18 @@ export const GLOSSARY: Term[] = [
     read: '주먹-오에서 손가락 3개 미만이 나오면 그 사람의 우려를 듣고 논의를 이어 간다. 합의는 모두가 "최선은 아니어도 받아들이고 지지할 수 있다"는 상태를 뜻한다.',
   },
 ]
+
+/** 분야 구분: [분야 이름, 그 분야의 첫 용어 name]. GLOSSARY 순서대로 다음 분야 직전까지가 한 분야다. */
+export const GLOSSARY_SECTIONS: [string, string][] = [
+  ['획득가치(EVM)', 'EVM (획득가치관리 · Earned Value Management)'],
+  ['일정', '주공정 · 주공정법 (Critical Path Method, CPM)'],
+  ['원가 · 재무', '우발사태 예비비 (Contingency Reserve)'],
+  ['통합 · 범위', '프로젝트 헌장 (Project Charter)'],
+  ['리스크', '리스크 관리대장 (Risk Register)'],
+  ['품질', '품질 보증 (품질 관리 수행 · Quality Assurance / Manage Quality)'],
+  ['자원 · 사람', 'RACI 차트 (책임 배정 매트릭스의 한 형태)'],
+  ['이해관계자 · 의사소통', '이해관계자 관리대장 (Stakeholder Register)'],
+  ['조달', '고정가 계약 (Fixed-Price Contract)'],
+  ['애자일', '예측형 방식 (Predictive · 폭포수)'],
+  ['거버넌스 · 조직', 'PMO (프로젝트관리 오피스 · Project Management Office)'],
+]

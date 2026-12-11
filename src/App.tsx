@@ -9,6 +9,7 @@ import { Prolab } from './components/Prolab'
 import { ThemeToggle } from './components/ThemeToggle'
 import { isProlab } from './lib/origin'
 import { Stats } from './components/Stats'
+import { Study } from './components/Study'
 import { Wrong } from './components/Wrong'
 import { QUESTIONS } from './data/questions'
 import { topicFrequency } from './lib/frequency'
@@ -17,7 +18,7 @@ import { cachedServerQuestions, detectServer, fetchServerQuestions, uploadQuesti
 import { useStore } from './lib/useStore'
 import type { Question, SessionMode } from './types'
 
-type View = 'home' | 'learn' | 'prolab' | 'exam' | 'wrong' | 'compare' | 'stats'
+type View = 'home' | 'learn' | 'prolab' | 'exam' | 'wrong' | 'study' | 'compare' | 'stats'
 
 interface Session {
   key: number
@@ -33,6 +34,7 @@ const NAV: { view: View; label: string; icon: string }[] = [
   { view: 'prolab', label: '기출2250', icon: '▦' },
   { view: 'exam', label: '실전문제', icon: '⏱' },
   { view: 'wrong', label: '오답관리', icon: '✎' },
+  { view: 'study', label: '학습노트', icon: '❏' },
   { view: 'stats', label: '학습현황', icon: '▤' },
 ]
 
@@ -137,6 +139,7 @@ function Main({ mode }: { mode: ServerMode }) {
         {view === 'prolab' && <Prolab data={data} questions={prolab} onStudy={(title, qs) => start({ title, questions: qs, mode: 'practice' })} />}
         {view === 'exam' && <Exam data={data} bank={bank} onStart={(title, qs, timeLimitSec) => start({ title, questions: qs, mode: 'mock', timeLimitSec })} />}
         {view === 'wrong' && <Wrong data={data} questions={wrongQuestions(data, allBank)} freq={freq} onRetry={(title, qs) => start({ title, questions: qs, mode: 'wrong' })} />}
+        {view === 'study' && <Study data={data} bank={allBank} />}
         {view === 'compare' && (
           <Compare onDrill={() => start({ title: '8판 집중', questions: shuffle(bank.filter((q) => q.edition === '8th')).slice(0, 20), mode: 'practice' })} />
         )}
