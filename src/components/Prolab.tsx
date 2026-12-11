@@ -13,6 +13,8 @@ interface Props {
 }
 
 const SET = 50
+/** 세트별 `기록 지우기` 버튼. 지금은 가려 둔다 — 나중에 설정 화면으로 옮길 예정(성은님 2026-12-11). */
+const SHOW_RESET: boolean = false
 
 /** 기출 2250: 구매 문제집(ProLab PMP Exam)을 원본 번호 순서대로 50문항씩 푼다 */
 export function Prolab({ data, questions, onStudy, commit }: Props) {
@@ -128,7 +130,7 @@ export function Prolab({ data, questions, onStudy, commit }: Props) {
                     <span style={{ width: `${(s / qs.length) * 100}%` }} />
                   </span>
                 </button>
-                {s > 0 && (
+                {SHOW_RESET && s > 0 && (
                   <button
                     className="link small set-reset"
                     onClick={() => {
